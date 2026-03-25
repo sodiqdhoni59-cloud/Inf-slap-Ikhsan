@@ -1,0 +1,13 @@
+local player = game.Players.LocalPlayer
+local slap = game.ReplicatedStorage:FindFirstChild("Slap")
+
+if slap then
+    slap.OnServerEvent:Connect(function(...)
+        game.ReplicatedStorage.Slap:FireServer(...)
+    end)
+end
+
+while true do
+    game.ReplicatedStorage.Slap:FireServer(player.Character, math.huge)
+    wait(0.1)
+end
