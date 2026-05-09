@@ -1,0 +1,138 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Custom Admin Hub | v1.0",
+   LoadingTitle = "Memuat Script...",
+   LoadingSubtitle = "by Gemini AI",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "GeminiHub",
+      FileName = "Config"
+   },
+   Discord = {
+      Enabled = false,
+      Invite = "noinvitelink",
+      RememberJoins = true
+   },
+   KeySystem = false, -- Set ke true jika ingin pakai sistem kunci
+})
+
+-- Variabel Global
+local Player = game.Players.LocalPlayer
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+
+-- Tab Utama
+local MainTab = Window:CreateTab("Player Hacks", 4483362458) -- Icon ID
+local WorldTab = Window:CreateTab("World & Tools", 4483362458)
+local TeleportTab = Window:CreateTab("Teleport", 4483362458)
+
+-- 1. INFINITE JUMP
+local InfJumpEnabled = false
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if InfJumpEnabled then
+        Player.Character:FindFirstChildOfClass('Humanoid'):ChangeState("Jumping")
+    end
+end)
+
+MainTab:CreateToggle({
+   Name = "Infinite Jump",
+   CurrentValue = false,
+   Callback = function(Value)
+      InfJumpEnabled = Value
+   end,
+})
+
+-- 2. NOCLIP
+local NoclipEnabled = false
+game:GetService("RunService").Stepped:Connect(function()
+    if NoclipEnabled then
+        for _, v in pairs(Character:GetDescendants()) do
+            if v:IsA("BasePart") then v.CanCollide = false end
+        end
+    end
+end)
+
+MainTab:CreateToggle({
+   Name = "Noclip",
+   CurrentValue = false,
+   Callback = function(Value)
+      NoclipEnabled = Value
+   end,
+})
+
+-- 3. FLY (Sederhana)
+MainTab:CreateButton({
+   Name = "Enable Fly (E to Toggle)",
+   Callback = function()
+      -- Load fly script eksternal atau logic manual di sini
+      loadstring(game:HttpGet("https://raw.githubusercontent.com/XNEOFF/FlyGuiV3/main/FlyGuiV3.lua"))()
+   end,
+})
+
+-- 4. ESP PLAYER
+MainTab:CreateButton({
+   Name = "Enable Player ESP",
+   Callback = function()
+      -- Sederhana: Highlight Player
+      for _, v in pairs(game.Players:GetPlayers()) do
+          if v ~= Player and v.Character then
+              local highlight = Instance.new("Highlight", v.Character)
+              highlight.FillColor = Color3.fromRGB(255, 0, 0)
+          end
+      end
+   end,
+})
+
+-- 5. FULLBRIGHT (Pencahayaan)
+WorldTab:CreateButton({
+   Name = "Fullbright",
+   Callback = function()
+      game:GetService("Lighting").Brightness = 2
+      game:GetService("Lighting").ClockTime = 14
+      game:GetService("Lighting").FogEnd = 100000
+      game:GetService("Lighting").GlobalShadows = false
+   end,
+})
+
+-- 6. GET ALL TOOLS (Client-side)
+WorldTab:CreateButton({
+   Name = "Get All Tools (Admin Tools)",
+   Callback = function()
+      for _, v in pairs(game:GetDescendants()) do
+          if v:IsA("Tool") then
+              v.Parent = Player.Backpack
+          end
+      end
+   end,
+})
+
+-- 7. TELEPORT KOORDINAT
+local xCoord, yCoord, zCoord = 0, 0, 0
+
+TeleportTab:CreateInput({
+   Name = "Input Koordinat (X,Y,Z)",
+   PlaceholderText = "Contoh: 100, 50, 100",
+   RemoveTextAfterFocusLost = false,
+   Callback = function(Text)
+      local coords = string.split(Text, ",")
+      xCoord = tonumber(coords[1]) or 0
+      yCoord = tonumber(coords[2]) or 0
+      zCoord = tonumber(coords[3]) or 0
+   end,
+})
+
+TeleportTab:CreateButton({
+   Name = "Teleport Ke Koordinat",
+   Callback = function()
+      Character:MoveTo(Vector3.new(xCoord, yCoord, zCoord))
+   end,
+})
+
+-- Fitur Hancurkan Script (Undo/Unbind)
+Window:CreateButton({
+   Name = "Hancurkan GUI (Destroy)",
+   Callback = function()
+      Rayfield:Destroy()
+   end,
+})
